@@ -1,0 +1,84 @@
+
+# =================================
+# ENVIRONMENT & SECRETS
+# =================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+cred/
+credentials/
+secrets/
+*.secret
+
+# =================================
+# PYTHON
+# =================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ai_env/
+
+# =================================
+# JUPYTER
+# =================================
+.ipynb_checkpoints/
+
+# =================================
+# DBT
+# =================================
+zomato/target/
+zomato/logs/
+zomato/dbt_packages/
+logs/
+
+# =================================
+# AIRFLOW
+# =================================
+airflow/logs/
+airflow/plugins/
+airflow/config/
+airflow/.env
+
+# =================================
+# CACHE FILES
+# =================================
+*.parquet
+*.pkl
+*.pickle
+*.cache
+
+# =================================
+# MACOS
+# =================================
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# =================================
+# IDE
+# =================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =================================
+# TEMPORARY FILES
+# =================================
+*.log
+*.tmp
+*.bak
+
+# =================================
+# BUILD / DISTRIBUTION
+# =================================
+build/
+dist/
+*.egg-info/
