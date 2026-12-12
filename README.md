@@ -1,97 +1,56 @@
 # Zomato AI Data Engineering Pipeline
 
-An end-to-end data engineering project that transforms large-scale food delivery data into analytics-ready datasets using **Amazon S3, Snowflake, dbt, and Apache Airflow**, with an AI layer for review enrichment, Retrieval-Augmented Generation (RAG), and natural-language SQL querying.
+**An end-to-end data engineering project exploring cloud data pipelines, modern data warehousing, workflow orchestration, and AI-powered analytics.**
 
-## Project Overview
+This project is part of my hands-on learning journey into Data Engineering. The goal is to understand how different tools and technologies work together to build a complete data pipeline, from raw data ingestion to transformation and intelligent data applications.
 
-This project demonstrates a modern batch data pipeline built around Zomato-style food delivery data.
+The project uses a Zomato-style food delivery dataset to explore a practical data engineering workflow using **Amazon S3, Snowflake, dbt, Apache Airflow, Python, and OpenAI**.
 
-Raw CSV datasets are stored in Amazon S3 and loaded into Snowflake using a storage integration. dbt transforms the raw data through a medallion architecture, while Apache Airflow orchestrates the pipeline. An additional AI layer uses OpenAI models to enrich customer reviews and enable natural-language interaction with the data warehouse.
+> **Project status:** Learning and exploration project. Features and integrations are being developed and tested incrementally as I gain experience with the tools.
 
-**Pipeline Architecture**
+---
 
-`CSV Files → Amazon S3 → Snowflake → dbt → Airflow → AI Applications`
+## Architecture
 
-![Project Architecture](docs/architecture.png)
+![Zomato Data Engineering Architecture](docs/architecture.png)
 
-## Key Features
+**Overall workflow**
 
-- **Cloud Data Lake:** Stores source CSV datasets in Amazon S3.
-- **Snowflake Data Warehouse:** Loads raw data using external stages, storage integrations, and `COPY INTO`.
-- **Medallion Architecture:** Organizes transformations into RAW (Bronze), STAGING (Silver), and MARTS (Gold).
-- **Data Transformation:** Uses dbt models, incremental processing, and data quality tests.
-- **Workflow Orchestration:** Automates pipeline execution using Apache Airflow and Docker.
-- **AI Review Enrichment:** Uses OpenAI to extract sentiment and topics from customer reviews.
-- **RAG Application:** Enables users to ask questions about customer reviews.
-- **Text-to-SQL:** Converts natural-language questions into SQL queries against Snowflake.
-- **Streamlit Applications:** Provides interactive interfaces for AI-powered data exploration.
+`Source Data → Amazon S3 → Snowflake → dbt → Airflow → AI Applications`
+
+The project follows a layered data architecture:
+
+- **Data Ingestion:** Uploading source datasets to Amazon S3.
+- **Data Warehousing:** Loading raw data into Snowflake.
+- **Data Transformation:** Cleaning and transforming data using dbt.
+- **Orchestration:** Managing pipeline execution with Apache Airflow.
+- **AI Integration:** Exploring LLM-based enrichment, RAG, and Text-to-SQL applications.
+
+---
 
 ## Technology Stack
 
-| Category | Technologies |
+| Area | Technologies |
 |---|---|
 | Programming | Python, SQL |
 | Data Processing | Pandas |
 | Cloud Storage | Amazon S3 |
 | Data Warehouse | Snowflake |
-| Transformation | dbt Core, dbt-snowflake |
-| Orchestration | Apache Airflow, Docker |
+| Data Transformation | dbt Core, dbt-snowflake |
+| Workflow Orchestration | Apache Airflow |
+| Containerization | Docker |
 | AI / LLM | OpenAI GPT-4o-mini |
-| Embeddings | OpenAI text-embedding-3-small |
-| Applications | Streamlit |
+| Embeddings | text-embedding-3-small |
+| Application Development | Streamlit |
 | Version Control | Git, GitHub |
 
-## Repository Structure
+---
 
-```text
-Zomato Pipeline/
-│
-├── ai/
-│   ├── enrich_reviews.py       # AI-based review enrichment
-│   ├── rag_chat.py             # RAG application for customer reviews
-│   └── text_to_sql.py          # Natural-language to SQL application
-│
-├── airflow/
-│   ├── dags/
-│   │   └── zomato_batch.py     # Airflow pipeline DAG
-│   ├── Dockerfile
-│   └── docker-compose.yaml
-│
-├── data/                       # Source CSV datasets (local)
-│   ├── food.csv
-│   ├── menu.csv
-│   ├── order_items.csv
-│   ├── orders.csv
-│   ├── restaurant.csv
-│   ├── reviews.csv
-│   └── users.csv
-│
-├── docs/
-│   └── architecture.png        # Pipeline architecture diagram
-│
-├── snowflake/
-│   ├── 01_setup.sql
-│   ├── 02_storage_integration.sql
-│   ├── 03_stage_and_formats.sql
-│   ├── 04_raw_tables.sql
-│   └── 05_copy_into.sql
-│
-├── zomato/                     # dbt project
-│   ├── models/
-│   │   ├── staging/            # Silver layer
-│   │   └── marts/              # Gold layer
-│   ├── dbt_project.yml
-│   └── profiles.yml
-│
-├── .gitignore
-└── README.md
-```
+## Project Components
 
-## Data Pipeline Architecture
+### 1. Data Source and Ingestion
 
-### 1. Data Source
-
-The project uses seven CSV datasets representing the food delivery business:
+Working with seven datasets representing different aspects of a food delivery platform:
 
 - Restaurants
 - Users
@@ -101,213 +60,220 @@ The project uses seven CSV datasets representing the food delivery business:
 - Order Items
 - Reviews
 
-These datasets represent customer information, restaurant details, food menus, transactions, and customer feedback.
+The datasets include customer information, restaurant details, transactions, menu information, and customer feedback.
+
+The objective is to understand how structured source data can be organized and prepared for downstream processing.
 
 ### 2. Amazon S3 – Data Lake
 
-The CSV files are uploaded to an Amazon S3 bucket.
+Exploring Amazon S3 as a cloud-based storage layer for raw datasets.
 
-The data is organized into separate folders for each dataset, making it easier to manage and load individual source tables.
+- Organizing datasets into separate folders.
+- Uploading CSV files to S3.
+- Understanding bucket and object management.
+- Connecting Snowflake to S3 through a storage integration.
 
-Example:
+### 3. Snowflake – Data Warehousing
 
-```text
-s3://<bucket-name>/raw/
-    restaurants/
-    users/
-    food/
-    menu/
-    orders/
-    order_items/
-    reviews/
-```
+Using Snowflake as the central analytical data warehouse.
 
-### 3. Snowflake – Data Warehouse
+Areas explored:
 
-Snowflake is used as the central data warehouse.
+- Warehouses, databases, schemas, and roles.
+- External stages and CSV file formats.
+- AWS IAM roles and storage integrations.
+- Loading datasets using `COPY INTO`.
+- Organizing raw data into the `ZOMATO.RAW` schema.
 
-The project uses a storage integration to connect Snowflake to Amazon S3 without storing AWS access keys directly in Snowflake.
+### 4. dbt – Data Transformation
 
-The loading process includes:
-
-1. Creating the Snowflake warehouse, database, schemas, and role.
-2. Configuring an AWS IAM policy and role.
-3. Creating a Snowflake storage integration.
-4. Configuring an external stage and CSV file format.
-5. Creating raw tables.
-6. Loading data using `COPY INTO`.
-
-**Database:** `ZOMATO`
-
-**Warehouse:** `ZOMATO_WH`
-
-**Role:** `DBT_ROLE`
-
-### 4. dbt – Medallion Architecture
-
-dbt transforms raw data into structured, analytics-ready datasets using three layers.
+Exploring dbt to transform raw source data into structured analytical models using the medallion architecture.
 
 | Layer | Schema | Purpose |
 |---|---|---|
-| Bronze | `ZOMATO.RAW` | Stores raw source data |
-| Silver | `ZOMATO.STAGING` | Cleans and standardizes source data |
-| Gold | `ZOMATO.MARTS` | Creates business-ready dimensions, facts, and marts |
+| Bronze | `ZOMATO.RAW` | Raw source data |
+| Silver | `ZOMATO.STAGING` | Cleaning and standardization |
+| Gold | `ZOMATO.MARTS` | Analytical models and business insights |
 
-**Staging Layer (Silver)**
+Concepts explored:
 
-- Cleans inconsistent source values.
-- Standardizes column names and data types.
-- Handles missing or invalid values.
-- Creates staging models for downstream transformations.
+- Source definitions and staging models.
+- SQL-based transformations.
+- Fact and dimension modelling.
+- Incremental models.
+- Model dependencies and materializations.
+- Data quality testing.
 
-**Marts Layer (Gold)**
+### 5. Apache Airflow – Workflow Orchestration
 
-- Builds dimension and fact models.
-- Uses incremental models for large transactional datasets.
-- Creates business-level analytical models.
-- Supports reporting and analytical queries.
+Exploring Apache Airflow to coordinate different stages of the data pipeline.
 
-Data quality is maintained through dbt tests such as `unique`, `not_null`, `relationships`, and `accepted_values`, where configured.
+The project uses Docker to run the Airflow environment and Python DAGs to define task dependencies.
 
-### 5. Apache Airflow – Orchestration
+The intended workflow includes:
 
-Apache Airflow manages and schedules the batch pipeline.
+`Data Loading → dbt Transformations → Review Enrichment → AI Analytics Models`
 
-The project runs Airflow using Docker and defines the workflow through a DAG.
+This provides practical exposure to DAGs, task dependencies, scheduling, retries, and pipeline monitoring.
 
-The pipeline workflow is designed around these stages:
+### 6. AI Integration – OpenAI
+
+An additional AI layer explores how large language models can be integrated into data engineering workflows.
+
+**Review Enrichment**
+
+Using GPT-4o-mini to extract structured information such as sentiment and topics from customer reviews and store the results in Snowflake.
+
+**Retrieval-Augmented Generation (RAG)**
+
+Building an application that uses embeddings and similarity-based retrieval to answer questions based on customer reviews.
+
+**Text-to-SQL**
+
+Exploring how natural-language questions can be translated into SQL queries to interact with warehouse data, with a SELECT-only query restriction.
+
+Streamlit is used to develop the interactive AI applications.
+
+---
+
+## Repository Structure
 
 ```text
-Data Loading
-     |
-     v
-Snowflake RAW Layer
-     |
-     v
-dbt Transformations
-     |
-     v
-AI Review Enrichment
-     |
-     v
-AI Analytics Models
+Zomato Pipeline/
+│
+├── ai/
+│   ├── enrich_reviews.py
+│   ├── rag_chat.py
+│   └── text_to_sql.py
+│
+├── airflow/
+│   ├── dags/
+│   │   └── zomato_batch.py
+│   ├── Dockerfile
+│   └── docker-compose.yaml
+│
+├── data/                       # Local source datasets (not committed)
+│
+├── docs/
+│   └── architecture.png
+│
+├── snowflake/
+│   ├── 01_setup.sql
+│   ├── 02_storage_integration.sql
+│   ├── 03_stage_and_formats.sql
+│   ├── 04_raw_tables.sql
+│   └── 05_copy_into.sql
+│
+├── zomato/
+│   ├── models/
+│   │   ├── staging/
+│   │   └── marts/
+│   ├── dbt_project.yml
+│   └── profiles.yml
+│
+├── .gitignore
+└── README.md
 ```
 
-Airflow provides centralized scheduling, task dependencies, execution monitoring, and retry handling.
+---
 
-### 6. AI Layer – OpenAI
+## Learning Objectives
 
-The AI layer adds intelligent capabilities on top of the Snowflake data warehouse.
+This project is intended to strengthen my understanding of:
 
-**A. Review Enrichment – `enrich_reviews.py`**
+- Building end-to-end batch data pipelines.
+- Working with cloud storage and data warehouses.
+- Understanding data ingestion and loading strategies.
+- Implementing medallion architecture with dbt.
+- Designing fact and dimension models.
+- Working with incremental data transformations.
+- Orchestrating workflows using Apache Airflow.
+- Containerizing services with Docker.
+- Exploring AI and LLM integration in data workflows.
 
-Uses OpenAI GPT-4o-mini to analyze customer reviews and generate structured information such as:
+---
 
-- Sentiment
-- Review topic
-- Other configured enrichment fields
+## Dataset
 
-The enriched data is stored in Snowflake for further analysis.
+The project uses a collection of Zomato-style food delivery CSV datasets.
 
-**B. Retrieval-Augmented Generation – `rag_chat.py`**
+**[Access Dataset and Project Resources – Google Drive](https://drive.google.com/drive/folders/1FEnGWMHhHzzTUCZOw1-YnH2v3DMuM-rs?usp=sharing)**
 
-Allows users to interact with customer reviews through natural language.
+Download the datasets and place the CSV files inside the local `data/` directory.
 
-The application:
+The datasets are intentionally excluded from this GitHub repository because of their size.
 
-1. Retrieves review data from Snowflake.
-2. Generates embeddings using `text-embedding-3-small`.
-3. Finds relevant reviews for a user question.
-4. Uses GPT-4o-mini to generate a response based on retrieved reviews.
+---
 
-**C. Text-to-SQL – `text_to_sql.py`**
-
-Allows users to ask questions about warehouse data in plain English.
-
-The application:
-
-1. Provides the LLM with relevant warehouse schema information.
-2. Generates SQL based on the user's question.
-3. Validates the generated query using a SELECT-only restriction.
-4. Executes permitted queries against Snowflake.
-5. Displays the query results.
-
-Streamlit provides the interface for interacting with these AI applications.
-
-## Project Setup
+## Getting Started
 
 ### Prerequisites
-
-Install or configure the following:
 
 - Python 3.12
 - Git
 - Docker Desktop
-- Amazon Web Services account
+- AWS account
 - Snowflake account
-- OpenAI API account with API billing enabled
+- OpenAI API access
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/Mohan24th/Zomato-Pipeline.git
 cd "Zomato Pipeline"
 ```
 
-### 2. Configure Snowflake
+### 2. Configure the data warehouse
 
-Run the SQL scripts in the `snowflake/` directory in the specified order:
+Execute the SQL scripts inside the `snowflake/` directory in sequence.
 
-```text
-01_setup.sql
-02_storage_integration.sql
-03_stage_and_formats.sql
-04_raw_tables.sql
-05_copy_into.sql
-```
+Configure the required AWS IAM permissions and Snowflake storage integration before loading data.
 
-Configure the AWS IAM policy, role, and trust relationship before completing the storage integration.
-
-Update your Snowflake connection details through environment variables.
-
-### 3. Configure dbt
+### 3. Set up dbt
 
 ```bash
 cd zomato
-```
-
-Install the required adapter:
-
-```bash
 pip install dbt-snowflake
-```
-
-Configure your Snowflake credentials in `profiles.yml` using environment variables.
-
-Test the connection:
-
-```bash
 dbt debug
-```
-
-Run the transformations:
-
-```bash
 dbt build
 ```
 
-### 4. Configure Airflow
+Configure the Snowflake connection in `profiles.yml` using environment variables.
+
+### 4. Run Airflow
 
 ```bash
 cd airflow
+cp example.env .env
+docker compose build
+docker compose up -d
 ```
 
-Create your environment file:
+Configure the required credentials in `.env` before starting the services.
+
+### 5. Run the AI applications
+
+From the repository root, configure the required API and Snowflake credentials.
 
 ```bash
-cp example.env .env
+python ai/enrich_reviews.py
+
+streamlit run ai/rag_chat.py
+
+streamlit run ai/text_to_sql.py
 ```
 
-Add the required Snowflake and OpenAI configuration values to `.env`.
+---
 
-Build and start the
+## Current Focus
+
+This is an evolving practice project. My current focus is on understanding the complete data engineering workflow, learning the underlying tools, troubleshooting integrations, and improving the pipeline incrementally.
+
+Rather than treating this as just a project to complete, I'm using it as an opportunity to explore how individual data engineering components fit together in a practical application.
+
+**Learning by building. Experimenting with tools. Improving with every iteration.**
+
+---
+
+**Author:** Mohan  
+**GitHub:** [Mohan24th](https://github.com/Mohan24th)
