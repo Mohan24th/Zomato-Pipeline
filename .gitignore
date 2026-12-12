@@ -82,3 +82,4 @@ airflow/.env
 build/
 dist/
 *.egg-info/
+data/
